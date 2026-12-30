@@ -2,7 +2,8 @@ name: API docs
 
 on:
   push:
-    branches: [main]
+    # Keep in sync with docs/branches.json
+    branches: [main, pages, ai-metrics]
     paths:
       - schema/**
       - docs/**
@@ -17,18 +18,30 @@ on:
 permissions:
   contents: read
 
+# Every deployment replaces the whole site, so all deploying runs share one group.
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.publish.outputs.publish }}
     defaults:
       run:
         working-directory: docs
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the site is built from the schemas of several branches
+
+      - name: Check whether this branch may publish
+        id: publish
+        if: github.event_name != 'pull_request'
+        run: |
+          publish=$(jq --arg ref "$GITHUB_REF" 'any(.[]; "refs/heads/" + . == $ref)' branches.json)
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v5
         with:
@@ -39,15 +52,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build site
+      - name: Build reference for the pull request
+        if: github.event_name == 'pull_request'
         run: npm run build
+
+      - name: Build site from all published branches
+        if: github.event_name != 'pull_request'
+        run: npm run build:all
 
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs/_site
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: needs.build.outputs.publish == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:

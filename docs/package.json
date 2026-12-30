@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "serve": "node build.mjs && python3 -m http.server 8000 --directory _site"
+    "build:all": "node build.mjs --all",
+    "serve": "node build.mjs && python3 -m http.server 8000 --directory _site",
+    "serve:all": "node build.mjs --all && python3 -m http.server 8000 --directory _site"
   },
   "dependencies": {
     "@stoplight/elements": "9.0.30"

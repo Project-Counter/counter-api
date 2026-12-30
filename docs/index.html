@@ -8,9 +8,15 @@
   <script src="elements/web-components.min.js"></script>
   <style>
     html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; }
+    nav { padding: 6px 16px; border-bottom: 1px solid #ddd; font: 14px sans-serif; }
+    nav a { margin-left: 8px; color: #0b5cad; }
+    nav a[aria-current] { color: inherit; font-weight: bold; text-decoration: none; }
+    elements-api { flex: 1; min-height: 0; }
   </style>
 </head>
 <body>
+  <!-- branches -->
   <elements-api
     apiDescriptionUrl="COUNTER_API.json"
     router="hash"
