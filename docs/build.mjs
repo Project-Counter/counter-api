@@ -1,8 +1,9 @@
 // Builds the static API reference into _site/.
 //
-//   node build.mjs         the schema in the working tree only, as _site/
-//   node build.mjs --all   every branch listed in branches.json, with the schema taken from
-//                          origin/<branch>: main as _site/, the others as _site/<branch>/
+//   node build.mjs                    the schema in the working tree only, as _site/
+//   node build.mjs main <branch>...   the given branches, with the schema taken from
+//                                     origin/<branch>: main as _site/, the others as
+//                                     _site/<branch>/
 //
 // Each reference consists of index.html, COUNTER_API.json and the Stoplight Elements assets.
 import { execFileSync } from "node:child_process";
@@ -54,15 +55,16 @@ function branchNav(branches, current) {
 
 rmSync(out, { recursive: true, force: true });
 
-if (process.argv.includes("--all")) {
-  const listed = JSON.parse(readFileSync(join(here, "branches.json"), "utf8"));
-  const branches = listed.filter(branchExists);
-  for (const branch of listed.filter((b) => !branches.includes(b))) {
-    console.log(`::warning::Branch ${branch} from docs/branches.json does not exist, skipping it`);
+const requested = process.argv.slice(2);
+if (requested.length > 0) {
+  const branches = requested.filter(branchExists);
+  for (const branch of requested.filter((b) => !branches.includes(b))) {
+    console.log(`::warning::Branch ${branch} does not exist, skipping it`);
   }
   if (!branches.includes(ROOT_BRANCH)) {
     throw new Error(`Branch ${ROOT_BRANCH} is required, it is the root of the site`);
   }
+  branches.sort((a, b) => (b === ROOT_BRANCH) - (a === ROOT_BRANCH)); // main first
   for (const branch of branches) {
     const schema = git("show", `refs/remotes/origin/${branch}:${SCHEMA}`);
     buildReference(join(out, sitePath(branch)), schema, branchNav(branches, branch));

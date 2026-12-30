@@ -1,9 +1,11 @@
 name: API docs
 
+# The published branches are those allowed to deploy to the github-pages environment
+# (Settings → Environments → github-pages), there is no list of them in the repository.
+
 on:
   push:
-    # Keep in sync with docs/branches.json
-    branches: [main, pages, ai-metrics]
+    branches: ["**"] # the "branches" job stops the runs of branches that are not published
     paths:
       - schema/**
       - docs/**
@@ -18,30 +20,18 @@ on:
 permissions:
   contents: read
 
-# Every deployment replaces the whole site, so all deploying runs share one group.
-concurrency:
-  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
-  cancel-in-progress: true
-
 jobs:
-  build:
+  check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    outputs:
-      publish: ${{ steps.publish.outputs.publish }}
+    concurrency:
+      group: docs-check-${{ github.ref }}
+      cancel-in-progress: true
     defaults:
       run:
         working-directory: docs
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0 # the site is built from the schemas of several branches
-
-      - name: Check whether this branch may publish
-        id: publish
-        if: github.event_name != 'pull_request'
-        run: |
-          publish=$(jq --arg ref "$GITHUB_REF" 'any(.[]; "refs/heads/" + . == $ref)' branches.json)
-          echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v5
         with:
@@ -52,28 +42,86 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build reference for the pull request
-        if: github.event_name == 'pull_request'
+      - name: Build reference
         run: npm run build
 
-      - name: Build site from all published branches
-        if: github.event_name != 'pull_request'
-        run: npm run build:all
-
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: docs/_site
-
-  deploy:
-    if: needs.build.outputs.publish == 'true'
-    needs: build
+  branches:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+      publish: ${{ steps.list.outputs.publish }}
+    steps:
+      - name: List branches allowed in the github-pages environment
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          policies=$(gh api "repos/$GITHUB_REPOSITORY/environments/github-pages/deployment-branch-policies?per_page=100")
+          allowed=$(jq -r '.branch_policies[] | select(.type == "branch") | .name' <<< "$policies")
+          if [ -z "$allowed" ]; then
+            echo "::error::The github-pages environment does not list any allowed branches"
+            exit 1
+          fi
+          names=()
+          publish=false
+          while IFS= read -r name; do
+            if [[ "$name" == *[*?[]* ]]; then
+              echo "::warning::Pattern $name is not supported, only exact branch names are published"
+              continue
+            fi
+            names+=("$name")
+            if [ "refs/heads/$name" = "$GITHUB_REF" ]; then publish=true; fi
+          done <<< "$allowed"
+          echo "names=${names[*]}" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Published branches: ${names[*]}; publishing from $GITHUB_REF: $publish"
+
+  # Every deployment replaces the whole site, so only one may run at a time. Build and deploy
+  # are one job, so that a newer run always replaces an older one as a whole.
+  publish:
+    needs: branches
+    if: needs.branches.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: docs-publish
+      cancel-in-progress: true
+    permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: docs
     steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the site is built from the schemas of several branches
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site from all published branches
+        env:
+          BRANCHES: ${{ needs.branches.outputs.names }}
+        run: |
+          read -ra branches <<< "$BRANCHES"
+          npm run build -- "${branches[@]}"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/_site
+
       - id: deployment
         uses: actions/deploy-pages@v4
