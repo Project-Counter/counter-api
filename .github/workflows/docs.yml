@@ -79,22 +79,18 @@ jobs:
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
           echo "Published branches: ${names[*]}; publishing from $GITHUB_REF: $publish"
 
-  # Every deployment replaces the whole site, so only one may run at a time. Build and deploy
-  # are one job, so that a newer run always replaces an older one as a whole.
-  publish:
+  # Every deployment replaces the whole site, so runs of all branches share the concurrency
+  # groups below. Build and deploy have separate ones: with a common group, the deploy job of
+  # an older run could cancel the build of a newer one.
+  build:
     needs: branches
     if: needs.branches.outputs.publish == 'true'
     runs-on: ubuntu-latest
     concurrency:
-      group: docs-publish
+      group: docs-build
       cancel-in-progress: true
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      artifact: ${{ steps.artifact.outputs.name }}
     defaults:
       run:
         working-directory: docs
@@ -119,9 +115,30 @@ jobs:
           read -ra branches <<< "$BRANCHES"
           npm run build -- "${branches[@]}"
 
+      # Unique for each attempt, deploy-pages fails if a re-run leaves two of the same name
+      - name: Name the artifact
+        id: artifact
+        run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ steps.artifact.outputs.name }}
           path: docs/_site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: docs-deploy
+      cancel-in-progress: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
