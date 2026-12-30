@@ -1,0 +1,144 @@
+name: API docs
+
+# The published branches are those allowed to deploy to the github-pages environment
+# (Settings → Environments → github-pages), there is no list of them in the repository.
+
+on:
+  push:
+    branches: ["**"] # the "branches" job stops the runs of branches that are not published
+    paths:
+      - schema/**
+      - docs/**
+      - .github/workflows/docs.yml
+  pull_request:
+    paths:
+      - schema/**
+      - docs/**
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: docs-check-${{ github.ref }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build reference
+        run: npm run build
+
+  branches:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+      publish: ${{ steps.list.outputs.publish }}
+    steps:
+      - name: List branches allowed in the github-pages environment
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          policies=$(gh api "repos/$GITHUB_REPOSITORY/environments/github-pages/deployment-branch-policies?per_page=100")
+          allowed=$(jq -r '.branch_policies[] | select(.type == "branch") | .name' <<< "$policies")
+          if [ -z "$allowed" ]; then
+            echo "::error::The github-pages environment does not list any allowed branches"
+            exit 1
+          fi
+          names=()
+          publish=false
+          while IFS= read -r name; do
+            if [[ "$name" == *[*?[]* ]]; then
+              echo "::warning::Pattern $name is not supported, only exact branch names are published"
+              continue
+            fi
+            names+=("$name")
+            if [ "refs/heads/$name" = "$GITHUB_REF" ]; then publish=true; fi
+          done <<< "$allowed"
+          echo "names=${names[*]}" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Published branches: ${names[*]}; publishing from $GITHUB_REF: $publish"
+
+  # Every deployment replaces the whole site, so runs of all branches share the concurrency
+  # groups below. Build and deploy have separate ones: with a common group, the deploy job of
+  # an older run could cancel the build of a newer one.
+  build:
+    needs: branches
+    if: needs.branches.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: docs-build
+      cancel-in-progress: true
+    outputs:
+      artifact: ${{ steps.artifact.outputs.name }}
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the site is built from the schemas of several branches
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site from all published branches
+        env:
+          BRANCHES: ${{ needs.branches.outputs.names }}
+        run: |
+          read -ra branches <<< "$BRANCHES"
+          npm run build -- "${branches[@]}"
+
+      # Unique for each attempt, deploy-pages fails if a re-run leaves two of the same name
+      - name: Name the artifact
+        id: artifact
+        run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: docs/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: docs-deploy
+      cancel-in-progress: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
