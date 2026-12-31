@@ -4,8 +4,70 @@ on:
   push:
   pull_request:
 
+env:
+  SPEC_TESTS: tests/test_spec_examples.py tests/test_spec_cases.py tests/test_spec_mutations.py
+
 jobs:
-  test:
+  specification:
+    name: Specification test suite
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: tools/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      # Embedded examples of schema/COUNTER_API.json, the valid and invalid
+      # documents in tests/ and the invalid documents generated from the
+      # examples (see tests/README.md).
+      - name: Validate the specification against the test suite
+        run: uv run pytest -rxX $SPEC_TESTS
+
+  specification-ajv:
+    name: Specification test suite (Ajv)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: tools/uv.lock
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/ajv/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          (cd tools && uv sync --locked)
+          (cd tests/ajv && npm ci)
+
+      # The same documents and expectations as the Python job, written to one file.
+      - name: Export the test suite
+        working-directory: tools
+        run: uv run python tests/export_spec_tests.py "$RUNNER_TEMP/spec-tests.json"
+
+      # A second, independent validator catches behaviour that differs between
+      # JSON Schema implementations (unevaluatedProperties, formats, regular expressions).
+      - name: Validate the specification against the test suite with Ajv
+        working-directory: tests/ajv
+        run: node run.mjs "$RUNNER_TEMP/spec-tests.json"
+
+  tools:
+    name: Tools
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,4 +85,4 @@ jobs:
         run: uv sync --locked
 
       - name: Run tests
-        run: uv run pytest
+        run: uv run pytest $(printf -- '--ignore=%s ' $SPEC_TESTS)

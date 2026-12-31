@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:counter-api:tests:case-file",
+  "title": "COUNTER API OpenAPI test case file",
+  "description": "A group of test cases for one component schema of schema/COUNTER_API.json. The schema under test is the name of the directory the file is in (tests/cases/<Schema>/<topic>.json).",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What this group of cases is about."
+    },
+    "base": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The valid document that the patches of the cases are applied to: either a JSON pointer into the specification starting with '#' (e.g. '#/components/schemas/TR_J1/examples/0') or a path relative to the tests directory (e.g. 'valid/TR_J1/no-usage.json'). The base itself must be valid."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/case" }
+    }
+  },
+  "required": ["description", "cases"],
+  "additionalProperties": false,
+  "$defs": {
+    "case": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the case checks. Must be unique within the file."
+        },
+        "patch": {
+          "type": "array",
+          "minItems": 1,
+          "description": "RFC 6902 JSON Patch applied to a copy of the base document.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": { "enum": ["add", "remove", "replace", "move", "copy", "test"] },
+              "path": { "type": "string" },
+              "from": { "type": "string" },
+              "value": true
+            },
+            "required": ["op", "path"]
+          }
+        },
+        "data": {
+          "description": "The complete document under test, instead of a patch of the base."
+        },
+        "valid": {
+          "type": "boolean",
+          "description": "Whether the specification must accept the document."
+        },
+        "expect": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Invalid cases only: the errors the document must produce. Each listed error must be among the errors reported by the validator (including errors nested under oneOf/anyOf), so a case cannot pass because it fails for an unrelated reason.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(/.*)?$",
+                "description": "JSON pointer of the failing value in the document. For 'required', this is the object that misses the property."
+              },
+              "keyword": {
+                "type": "string",
+                "description": "The JSON Schema keyword that fails, e.g. pattern, required, const, enum, format, oneOf, unevaluatedProperties."
+              }
+            },
+            "required": ["path", "keyword"],
+            "additionalProperties": false
+          }
+        },
+        "known_limitation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The document breaks a rule of the Code of Practice that JSON Schema cannot express, so the specification accepts it. The reason is shown in the test report. The test fails as soon as the specification starts rejecting the document."
+        }
+      },
+      "required": ["description", "valid"],
+      "oneOf": [
+        { "required": ["patch"], "not": { "required": ["data"] } },
+        { "required": ["data"], "not": { "required": ["patch"] } }
+      ],
+      "allOf": [
+        {
+          "if": { "properties": { "valid": { "const": false } } },
+          "then": {
+            "if": { "required": ["known_limitation"] },
+            "then": { "not": { "required": ["expect"] } },
+            "else": { "required": ["expect"] }
+          },
+          "else": { "not": { "anyOf": [{ "required": ["expect"] }, { "required": ["known_limitation"] }] } }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}
