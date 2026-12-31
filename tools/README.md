@@ -115,3 +115,11 @@ uv run counter-openapi-check https://example.org/counter --customer-id 12345 --j
 ```bash
 uv run pytest
 ```
+
+Besides the tests of the tools, this runs the test suite of the specification:
+`tests/test_spec_examples.py` validates every example embedded in the specification,
+`tests/test_spec_cases.py` runs the valid and invalid documents of the repository's
+[`tests/`](../tests/README.md) directory and `tests/test_spec_mutations.py` runs the
+invalid documents that `tests/spec_mutations.py` generates from the examples.
+`tests/export_spec_tests.py` writes all those documents to one JSON file for the Ajv
+runner in [`../tests/ajv/`](../tests/ajv/run.mjs).

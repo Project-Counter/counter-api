@@ -1,0 +1,35 @@
+{
+  "description": "Response of /status.",
+  "base": "#/components/schemas/Status/examples/0",
+  "cases": [
+    {
+      "description": "Blank Registry_Record",
+      "patch": [{"op": "replace", "path": "/Registry_Record", "value": ""}],
+      "valid": true
+    },
+    {
+      "description": "Registry_Record on a foreign domain",
+      "patch": [{"op": "replace", "path": "/Registry_Record", "value": "https://registry.example.org/platform/b2b2736c-2cb9-48ec-91f4-870336acfb1c"}],
+      "valid": false,
+      "expect": [{"path": "/Registry_Record", "keyword": "pattern"}]
+    },
+    {
+      "description": "Registry_Record is required",
+      "patch": [{"op": "remove", "path": "/Registry_Record"}],
+      "valid": false,
+      "expect": [{"path": "", "keyword": "required"}]
+    },
+    {
+      "description": "Service_Active as a string",
+      "patch": [{"op": "replace", "path": "/Service_Active", "value": "true"}],
+      "valid": false,
+      "expect": [{"path": "/Service_Active", "keyword": "type"}]
+    },
+    {
+      "description": "Alert Date_Time is not an RFC 3339 date-time",
+      "patch": [{"op": "replace", "path": "/Alerts/0/Date_Time", "value": "02.08.2016"}],
+      "valid": false,
+      "expect": [{"path": "/Alerts/0/Date_Time", "keyword": "format"}]
+    }
+  ]
+}

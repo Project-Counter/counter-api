@@ -16,6 +16,7 @@ counter-openapi-check = "counter_api_tools.openapi_check.cli:main"
 
 [dependency-groups]
 dev = [
+    "jsonpatch>=1.49",
     "pytest>=8",
     "respx>=0.21",
 ]

@@ -1,0 +1,157 @@
+{
+  "description": "Report_Header of TR_J1, including the Registry_Record, Exceptions and Report_Filters.",
+  "base": "#/components/schemas/TR_J1/examples/0",
+  "cases": [
+    {
+      "description": "Registry_Record may be blank for providers without a Registry record",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": ""}],
+      "valid": true
+    },
+    {
+      "description": "Registry_Record on the legacy registry.projectcounter.org domain",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "https://registry.projectcounter.org/platform/b2b2736c-2cb9-48ec-91f4-870336acfb1c"}],
+      "valid": true
+    },
+    {
+      "description": "Registry_Record of a usage data host",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "https://registry.countermetrics.org/usage-data-host/b2b2736c-2cb9-48ec-91f4-870336acfb1c"}],
+      "valid": true
+    },
+    {
+      "description": "Registry_Record on a foreign domain",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "https://registry.example.org/platform/b2b2736c-2cb9-48ec-91f4-870336acfb1c"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Registry_Record", "keyword": "pattern"}]
+    },
+    {
+      "description": "Registry_Record with a domain that only starts with the registry domain",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "https://registry.countermetrics.org.example.org/platform/b2b2736c-2cb9-48ec-91f4-870336acfb1c"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Registry_Record", "keyword": "pattern"}]
+    },
+    {
+      "description": "Registry_Record with http instead of https",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "http://registry.countermetrics.org/platform/b2b2736c-2cb9-48ec-91f4-870336acfb1c"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Registry_Record", "keyword": "pattern"}]
+    },
+    {
+      "description": "Registry_Record with an unknown record type",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "https://registry.countermetrics.org/publisher/b2b2736c-2cb9-48ec-91f4-870336acfb1c"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Registry_Record", "keyword": "pattern"}]
+    },
+    {
+      "description": "Registry_Record with an upper-case UUID",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "https://registry.countermetrics.org/platform/B2B2736C-2CB9-48EC-91F4-870336ACFB1C"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Registry_Record", "keyword": "pattern"}]
+    },
+    {
+      "description": "Registry_Record with a trailing slash",
+      "patch": [{"op": "replace", "path": "/Report_Header/Registry_Record", "value": "https://registry.countermetrics.org/platform/b2b2736c-2cb9-48ec-91f4-870336acfb1c/"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Registry_Record", "keyword": "pattern"}]
+    },
+    {
+      "description": "Registry_Record is required, even when blank",
+      "patch": [{"op": "remove", "path": "/Report_Header/Registry_Record"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header", "keyword": "required"}]
+    },
+    {
+      "description": "Release other than 5.1",
+      "patch": [{"op": "replace", "path": "/Report_Header/Release", "value": "5"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Release", "keyword": "const"}]
+    },
+    {
+      "description": "Report_ID of another report",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_ID", "value": "TR_J2"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_ID", "keyword": "const"}]
+    },
+    {
+      "description": "Created is not an RFC 3339 date-time",
+      "patch": [{"op": "replace", "path": "/Report_Header/Created", "value": "2023-02-15 09:11"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Created", "keyword": "format"}]
+    },
+    {
+      "description": "Unknown property in the header",
+      "patch": [{"op": "add", "path": "/Report_Header/Customer_ID", "value": "1234"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header", "keyword": "unevaluatedProperties"}]
+    },
+    {
+      "description": "Exception 3030 in the header",
+      "patch": [{"op": "add", "path": "/Report_Header/Exceptions", "value": [{"Code": 3030, "Message": "No Usage Available for Requested Dates"}]}],
+      "valid": true
+    },
+    {
+      "description": "Custom warning (code 1-999) in the header",
+      "patch": [{"op": "add", "path": "/Report_Header/Exceptions", "value": [{"Code": 42, "Message": "Usage for March is preliminary", "Help_URL": "https://example.org/help/42"}]}],
+      "valid": true
+    },
+    {
+      "description": "Standard Exception with a non-standard Message",
+      "patch": [{"op": "add", "path": "/Report_Header/Exceptions", "value": [{"Code": 3030, "Message": "No usage"}]}],
+      "valid": false,
+      "expect": [
+        {"path": "/Report_Header/Exceptions/0", "keyword": "oneOf"},
+        {"path": "/Report_Header/Exceptions/0/Message", "keyword": "const"}
+      ]
+    },
+    {
+      "description": "Exception that is not permitted in a report header",
+      "patch": [{"op": "add", "path": "/Report_Header/Exceptions", "value": [{"Code": 1011, "Message": "Report Queued for Processing"}]}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Exceptions/0", "keyword": "oneOf"}]
+    },
+    {
+      "description": "Empty Exceptions array",
+      "patch": [{"op": "add", "path": "/Report_Header/Exceptions", "value": []}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Exceptions", "keyword": "minItems"}]
+    },
+    {
+      "description": "The same Exception twice",
+      "patch": [{"op": "add", "path": "/Report_Header/Exceptions", "value": [
+        {"Code": 3030, "Message": "No Usage Available for Requested Dates"},
+        {"Code": 3030, "Message": "No Usage Available for Requested Dates"}
+      ]}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Exceptions", "keyword": "uniqueItems"}]
+    },
+    {
+      "description": "Metric_Type not available in TR_J1",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Metric_Type/1", "value": "Unique_Title_Requests"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Metric_Type/1", "keyword": "enum"}]
+    },
+    {
+      "description": "Data_Type other than Journal",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Data_Type", "value": ["Book"]}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Data_Type", "keyword": "const"}]
+    },
+    {
+      "description": "Begin_Date is required",
+      "patch": [{"op": "remove", "path": "/Report_Header/Report_Filters/Begin_Date"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters", "keyword": "required"}]
+    },
+    {
+      "description": "End_Date is not a calendar date",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/End_Date", "value": "2022-02-30"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/End_Date", "keyword": "format"}]
+    },
+    {
+      "description": "Begin_Date after End_Date",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Begin_Date", "value": "2022-06-01"}],
+      "valid": false,
+      "known_limitation": "JSON Schema cannot compare two values of a document."
+    }
+  ]
+}

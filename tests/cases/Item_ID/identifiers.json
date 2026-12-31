@@ -1,0 +1,64 @@
+{
+  "description": "Formats of the item identifiers.",
+  "cases": [
+    {"description": "DOI", "data": {"DOI": "10.1000/xyz123"}, "valid": true},
+    {"description": "DOI with a five-digit registrant", "data": {"DOI": "10.12345/abc.def"}, "valid": true},
+    {
+      "description": "DOI with a doi: prefix",
+      "data": {"DOI": "doi:10.1000/xyz123"},
+      "valid": false,
+      "expect": [{"path": "/DOI", "keyword": "pattern"}]
+    },
+    {
+      "description": "DOI as a URL",
+      "data": {"DOI": "https://doi.org/10.1000/xyz123"},
+      "valid": false,
+      "expect": [{"path": "/DOI", "keyword": "pattern"}]
+    },
+    {"description": "ISBN-13 with hyphens", "data": {"ISBN": "978-3-16-148410-0"}, "valid": true},
+    {
+      "description": "ISBN-13 without hyphens",
+      "data": {"ISBN": "9783161484100"},
+      "valid": false,
+      "expect": [{"path": "/ISBN", "keyword": "pattern"}]
+    },
+    {
+      "description": "ISBN-10",
+      "data": {"ISBN": "3-16-148410-X"},
+      "valid": false,
+      "expect": [{"path": "/ISBN", "keyword": "pattern"}]
+    },
+    {"description": "ISSN with check digit X", "data": {"Print_ISSN": "0317-847X"}, "valid": true},
+    {
+      "description": "ISSN with a lower-case check digit x",
+      "data": {"Print_ISSN": "0317-847x"},
+      "valid": false,
+      "expect": [{"path": "/Print_ISSN", "keyword": "pattern"}]
+    },
+    {"description": "Proprietary identifier with a namespace", "data": {"Proprietary": "ebscohost:12345"}, "valid": true},
+    {
+      "description": "Proprietary identifier without a namespace",
+      "data": {"Proprietary": "12345"},
+      "valid": false,
+      "expect": [{"path": "/Proprietary", "keyword": "pattern"}]
+    },
+    {
+      "description": "Proprietary namespace longer than 17 characters",
+      "data": {"Proprietary": "averyveryverylongnamespace:12345"},
+      "valid": false,
+      "expect": [{"path": "/Proprietary", "keyword": "pattern"}]
+    },
+    {
+      "description": "No identifier at all",
+      "data": {},
+      "valid": false,
+      "expect": [{"path": "", "keyword": "minProperties"}]
+    },
+    {
+      "description": "Unknown identifier type",
+      "data": {"PMID": "12345678"},
+      "valid": false,
+      "expect": [{"path": "", "keyword": "additionalProperties"}]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ OpenAPI 3.1 specification of the COUNTER API r5.1.1, as published with the
 |---------------------------|---------------------------------------------------------------------|
 | `schema/COUNTER_API.json` | OpenAPI 3.1 specification of the COUNTER API r5.1.1                 |
 | `docs/`                   | static API reference (Stoplight Elements) published to GitHub Pages |
+| `tests/`                  | test suite of the specification: valid and invalid documents        |
 
 ## API reference
 
@@ -44,3 +45,13 @@ To preview several branches, as last fetched from `origin`:
 npm run build -- main ai-metrics
 npm run preview
 ```
+
+## Testing the specification
+
+`tests/` holds a language-neutral test suite of the specification: documents the
+specification must accept and documents it must reject, each together with the reason it
+must be rejected. The suite also checks that every example embedded in the specification
+validates, and generates the routine invalid documents from those examples. It runs as
+part of the tools' test suite (`cd tools && uv run pytest`) and in CI, where a second job
+runs the same documents with the Ajv validator. See
+[`tests/README.md`](tests/README.md) for the format and how to add cases.

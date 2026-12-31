@@ -1,0 +1,85 @@
+{
+  "description": "Report_Items of TR_J1 and their Performance.",
+  "base": "#/components/schemas/TR_J1/examples/0",
+  "cases": [
+    {
+      "description": "No Report_Items",
+      "patch": [{"op": "replace", "path": "/Report_Items", "value": []}],
+      "valid": true
+    },
+    {
+      "description": "Item without Item_ID and Publisher_ID",
+      "patch": [
+        {"op": "remove", "path": "/Report_Items/0/Item_ID"},
+        {"op": "remove", "path": "/Report_Items/0/Publisher_ID"}
+      ],
+      "valid": true
+    },
+    {
+      "description": "Title is required",
+      "patch": [{"op": "remove", "path": "/Report_Items/0/Title"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0", "keyword": "required"}]
+    },
+    {
+      "description": "Unknown property in a Report_Item",
+      "patch": [{"op": "add", "path": "/Report_Items/0/YOP", "value": "2020"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0", "keyword": "unevaluatedProperties"}]
+    },
+    {
+      "description": "Online_ISSN without the hyphen",
+      "patch": [{"op": "replace", "path": "/Report_Items/0/Item_ID/Online_ISSN", "value": "12344321"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Item_ID/Online_ISSN", "keyword": "pattern"}]
+    },
+    {
+      "description": "Empty Attribute_Performance",
+      "patch": [{"op": "replace", "path": "/Report_Items/0/Attribute_Performance", "value": []}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance", "keyword": "minItems"}]
+    },
+    {
+      "description": "Attribute that is not reported in TR_J1",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/0/Access_Type", "value": "Controlled"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "Only one of the two TR_J1 metrics",
+      "patch": [{"op": "remove", "path": "/Report_Items/0/Attribute_Performance/0/Performance/Unique_Item_Requests"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0/Performance", "keyword": "minProperties"}]
+    },
+    {
+      "description": "Metric that is not reported in TR_J1",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/0/Performance/Total_Item_Investigations", "value": {"2022-01": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0/Performance", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "Negative count",
+      "patch": [{"op": "replace", "path": "/Report_Items/0/Attribute_Performance/0/Performance/Total_Item_Requests/2022-01", "value": -1}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0/Performance/Total_Item_Requests/2022-01", "keyword": "minimum"}]
+    },
+    {
+      "description": "Count as a string",
+      "patch": [{"op": "replace", "path": "/Report_Items/0/Attribute_Performance/0/Performance/Total_Item_Requests/2022-01", "value": "357"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0/Performance/Total_Item_Requests/2022-01", "keyword": "type"}]
+    },
+    {
+      "description": "Unique_Item_Requests greater than Total_Item_Requests",
+      "patch": [{"op": "replace", "path": "/Report_Items/0/Attribute_Performance/0/Performance/Unique_Item_Requests/2022-01", "value": 1000}],
+      "valid": false,
+      "known_limitation": "JSON Schema cannot compare two values of a document."
+    },
+    {
+      "description": "Month outside of Begin_Date and End_Date",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/0/Performance/Total_Item_Requests/2023-01", "value": 1}],
+      "valid": false,
+      "known_limitation": "JSON Schema cannot check the months against the dates in Report_Filters."
+    }
+  ]
+}

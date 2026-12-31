@@ -1,0 +1,37 @@
+{
+  "description": "Monthly counts keyed by yyyy-mm.",
+  "cases": [
+    {"description": "Single month", "data": {"2025-01": 5}, "valid": true},
+    {"description": "Zero count", "data": {"2025-12": 0}, "valid": true},
+    {
+      "description": "Month 13",
+      "data": {"2025-13": 5},
+      "valid": false,
+      "expect": [{"path": "", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "Month without leading zero",
+      "data": {"2025-1": 5},
+      "valid": false,
+      "expect": [{"path": "", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "Full date instead of a month",
+      "data": {"2025-01-01": 5},
+      "valid": false,
+      "expect": [{"path": "", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "Fractional count",
+      "data": {"2025-01": 1.5},
+      "valid": false,
+      "expect": [{"path": "/2025-01", "keyword": "type"}]
+    },
+    {
+      "description": "No months",
+      "data": {},
+      "valid": false,
+      "expect": [{"path": "", "keyword": "minProperties"}]
+    }
+  ]
+}
