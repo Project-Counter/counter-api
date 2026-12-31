@@ -1,0 +1,87 @@
+{
+  "description": "AI usage in the Item Report, including Components: only when called for, Access_Method Agent only with AI Metric_Types (Best Practice on Generative and Agentic AI usage metrics).",
+  "base": "#/components/schemas/IR/examples/1",
+  "cases": [
+    {
+      "description": "Without Components",
+      "patch": [
+        {"op": "remove", "path": "/Report_Header/Report_Attributes/Include_Component_Details"},
+        {"op": "remove", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Components"}
+      ],
+      "valid": true
+    },
+    {
+      "description": "AI usage, but Agent is not in the Access_Method filter",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Access_Method", "value": ["Regular"]}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Access_Method", "keyword": "contains"}]
+    },
+    {
+      "description": "AI usage, but no AI Metric_Type in the Metric_Type filter",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Metric_Type", "value": ["Total_Item_Investigations", "Total_Item_Requests", "Unique_Item_Investigations", "Unique_Item_Requests"]}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Metric_Type", "keyword": "contains"}]
+    },
+    {
+      "description": "AI usage that was not called for: neither filter is in the header",
+      "patch": [
+        {"op": "remove", "path": "/Report_Header/Report_Filters/Access_Method"},
+        {"op": "remove", "path": "/Report_Header/Report_Filters/Metric_Type"}
+      ],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters", "keyword": "required"}]
+    },
+    {
+      "description": "AI usage only in a Component, but Agent is not in the filter",
+      "patch": [
+        {"op": "replace", "path": "/Report_Header/Report_Filters/Access_Method", "value": ["Regular"]},
+        {"op": "remove", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Access_Method"},
+        {"op": "replace", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Performance", "value": {"Total_Item_Requests": {"2026-07": 1}, "Unique_Item_Requests": {"2026-07": 1}}}
+      ],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Access_Method", "keyword": "contains"}]
+    },
+    {
+      "description": "Access_Method Agent with a non-AI Metric_Type",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Performance/Total_Item_Requests", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Items/0/Attribute_Performance/0/Performance", "keyword": "enum"}]
+    },
+    {
+      "description": "Access_Method Regular with an AI Metric_Type",
+      "patch": [
+        {"op": "replace", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Access_Method", "value": "Regular"},
+        {"op": "remove", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Components"}
+      ],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Items/0/Attribute_Performance/0/Performance", "keyword": "not"}]
+    },
+    {
+      "description": "Component of an Item with Access_Method Agent with a non-AI Metric_Type",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Components/0/Attribute_Performance/0/Performance/Total_Item_Requests", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Items/0/Attribute_Performance/0/Components/0/Attribute_Performance/0/Performance", "keyword": "enum"}]
+    },
+    {
+      "description": "Component of an Item with Access_Method Regular with an AI Metric_Type",
+      "patch": [
+        {"op": "replace", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Access_Method", "value": "Regular"},
+        {"op": "replace", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Performance", "value": {"Total_Item_Requests": {"2026-07": 1}, "Unique_Item_Requests": {"2026-07": 1}}}
+      ],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Items/0/Attribute_Performance/0/Components/0/Attribute_Performance/0/Performance", "keyword": "not"}]
+    },
+    {
+      "description": "Component with a Unique AI Metric_Type",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Components/0/Attribute_Performance/0/Performance/Unique_AI_Requests", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Items/0/Attribute_Performance/0/Components/0/Attribute_Performance/0/Performance", "keyword": "unevaluatedProperties"}]
+    },
+    {
+      "description": "AI_Responses_Generated is reported in PR only",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Items/0/Attribute_Performance/0/Performance/AI_Responses_Generated", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Items/0/Attribute_Performance/0/Performance", "keyword": "unevaluatedProperties"}]
+    }
+  ]
+}
