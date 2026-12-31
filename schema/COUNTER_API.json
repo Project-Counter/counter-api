@@ -2574,7 +2574,31 @@
                             }
                         ]
                     }
-                ]
+                ],
+                "if": {
+                    "properties": {
+                        "Report_Items": {
+                            "contains": {
+                                "properties": {
+                                    "Attribute_Performance": {
+                                        "contains": {
+                                            "$ref": "#/components/schemas/AI_Usage"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "Attribute_Performance"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "Report_Items"
+                    ]
+                },
+                "then": {
+                    "$ref": "#/components/schemas/AI_Report_Filters_Rule"
+                }
             },
             "PR_P1": {
                 "title": "PR_P1 - Platform Usage",
@@ -3774,7 +3798,31 @@
                             }
                         ]
                     }
-                ]
+                ],
+                "if": {
+                    "properties": {
+                        "Report_Items": {
+                            "contains": {
+                                "properties": {
+                                    "Attribute_Performance": {
+                                        "contains": {
+                                            "$ref": "#/components/schemas/AI_Usage"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "Attribute_Performance"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "Report_Items"
+                    ]
+                },
+                "then": {
+                    "$ref": "#/components/schemas/AI_Report_Filters_Rule"
+                }
             },
             "DR_D1": {
                 "title": "DR_D1 - Database Search and Item Usage",
@@ -5024,7 +5072,31 @@
                             }
                         ]
                     }
-                ]
+                ],
+                "if": {
+                    "properties": {
+                        "Report_Items": {
+                            "contains": {
+                                "properties": {
+                                    "Attribute_Performance": {
+                                        "contains": {
+                                            "$ref": "#/components/schemas/AI_Usage"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "Attribute_Performance"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "Report_Items"
+                    ]
+                },
+                "then": {
+                    "$ref": "#/components/schemas/AI_Report_Filters_Rule"
+                }
             },
             "TR_B1": {
                 "title": "TR_B1 - Book Requests (Controlled)",
@@ -7597,7 +7669,40 @@
                             }
                         ]
                     }
-                ]
+                ],
+                "if": {
+                    "properties": {
+                        "Report_Items": {
+                            "contains": {
+                                "properties": {
+                                    "Items": {
+                                        "contains": {
+                                            "properties": {
+                                                "Attribute_Performance": {
+                                                    "contains": {
+                                                        "$ref": "#/components/schemas/AI_Usage"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "Attribute_Performance"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "Items"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "Report_Items"
+                    ]
+                },
+                "then": {
+                    "$ref": "#/components/schemas/AI_Report_Filters_Rule"
+                }
             },
             "IR_A1": {
                 "title": "IR_A1 - Journal Article Requests",
@@ -17052,6 +17157,109 @@
                                 }
                             }
                         }
+                    }
+                },
+                "x-tags": [
+                    "Shared Models"
+                ]
+            },
+            "AI_Usage": {
+                "title": "AI Usage",
+                "description": "Matches an Attribute_Performance element that contains AI usage, i.e. has Access_Method `Agent` or at least one AI Metric_Type (also in its Components). Used as a condition for AI_Report_Filters_Rule.",
+                "anyOf": [
+                    {
+                        "properties": {
+                            "Access_Method": {
+                                "const": "Agent"
+                            }
+                        },
+                        "required": [
+                            "Access_Method"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "Performance": {
+                                "not": {
+                                    "propertyNames": {
+                                        "not": {
+                                            "$ref": "#/components/schemas/AI_Metric_Type"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "required": [
+                            "Performance"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "Components": {
+                                "contains": {
+                                    "properties": {
+                                        "Attribute_Performance": {
+                                            "contains": {
+                                                "properties": {
+                                                    "Performance": {
+                                                        "not": {
+                                                            "propertyNames": {
+                                                                "not": {
+                                                                    "$ref": "#/components/schemas/AI_Metric_Type"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "Performance"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "Attribute_Performance"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "Components"
+                        ]
+                    }
+                ],
+                "x-tags": [
+                    "Shared Models"
+                ]
+            },
+            "AI_Report_Filters_Rule": {
+                "title": "AI Report_Filters Rule",
+                "description": "Rule from the COUNTER Best Practice on Generative and Agentic AI usage metrics: AI usage MUST only be included in COUNTER Reports if called for using the Report_Filters for Access_Method and Metric_Type, and if included they MUST be listed in the Report_Filters header. Requires Access_Method to include `Agent` and Metric_Type to include at least one AI Metric_Type. It does not check that every AI Metric_Type used in the report is listed.",
+                "properties": {
+                    "Report_Header": {
+                        "properties": {
+                            "Report_Filters": {
+                                "properties": {
+                                    "Access_Method": {
+                                        "contains": {
+                                            "const": "Agent"
+                                        }
+                                    },
+                                    "Metric_Type": {
+                                        "contains": {
+                                            "$ref": "#/components/schemas/AI_Metric_Type"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "Access_Method",
+                                    "Metric_Type"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "Report_Filters"
+                        ]
                     }
                 },
                 "x-tags": [
