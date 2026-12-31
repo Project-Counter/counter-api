@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -12,6 +13,7 @@ from .. import __version__
 from ..client import Client, build_base_url, save_response
 from ..params import NAMED_PARAMS, ParamError, Params, env_var_name
 from ..spec import Operation, Spec
+from . import ai
 from .report import READY, EndpointRun, HumanReporter, exit_code, to_json
 from .validate import SKIP, ResponseValidator
 
@@ -57,6 +59,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="any other parameter defined in the spec, e.g. -p metric_type='Total_Item_Requests|Unique_Item_Requests'; "
         "prefix with an endpoint (tr:item_id=...) to send it only to that endpoint. Repeatable.",
     )
+    group.add_argument(
+        "--ai",
+        choices=ai.AI_MODES,
+        default=None,
+        help="also request AI usage (COUNTER Best Practice on Generative and Agentic AI): 'with' requests "
+        "regular and AI usage (access_method=Regular|TDM|Agent and all Metric_Types), 'only' requests AI usage only "
+        "(access_method=Agent and the AI Metric_Types) and skips Standard Views. Applies to PR, DR, TR and IR. "
+        "(env: COUNTER_AI)",
+    )
     behaviour = parser.add_argument_group("behaviour")
     behaviour.add_argument(
         "--no-discover",
@@ -95,7 +106,9 @@ def select_operations(spec: Spec, names: Sequence[str]) -> list[Operation]:
     return selected
 
 
-def assess(op: Operation, params: Params) -> EndpointRun:
+def assess(op: Operation, params: Params, ai_mode: str | None = None) -> EndpointRun:
+    if ai_mode == ai.ONLY and ai.is_standard_view(op):
+        return EndpointRun(op=op, decision=SKIP, reason="--ai only: AI usage is not available in Standard Views")
     query, ignored = params.for_operation(op)
     missing = params.missing_required(op)
     if missing:
@@ -135,9 +148,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         console.print(f"[red]error:[/] cannot load spec: {exc}")
         return 2
 
+    ai_mode = args.ai or os.environ.get("COUNTER_AI") or None
+    ai_metrics: list[str] = []
     try:
+        if ai_mode is not None and ai_mode not in ai.AI_MODES:
+            raise ParamError(f"Invalid COUNTER_AI value {ai_mode!r}: expected one of {', '.join(ai.AI_MODES)}")
         params = Params.collect(spec, {n: getattr(args, n) for n in NAMED_PARAMS}, args.extra)
         ops = select_operations(spec, args.endpoints)
+        if ai_mode is not None:
+            ai_metrics = ai.ai_metric_types(spec)
+            ai.apply(params, spec, ops, ai_mode)
     except ParamError as exc:
         console.print(f"[red]error:[/] {exc}")
         return 2
@@ -147,7 +167,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     notes: list[str] = []
 
     if not json_mode:
-        reporter.header(spec.source, spec.version, base_url, params)
+        reporter.header(spec.source, spec.version, base_url, params, ai_mode)
     else:
         for warning in params.warnings:
             reporter.warn(warning)
@@ -169,8 +189,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             run.validation = validator.validate(
                 run.op, run.fetch.status_code, run.fetch.content_type, run.fetch.body
             )
+            if ai_mode is not None and ai.supports_ai(run.op) and run.fetch.status_code == 200:
+                warnings, ai_notes = ai.check_report(run.op, ai_mode, run.query, run.fetch.body, ai_metrics)
+                run.warnings.extend(warnings)
+                run.notes.extend(ai_notes)
 
-    runs = [assess(op, params) for op in ops]
+    runs = [assess(op, params, ai_mode) for op in ops]
 
     try:
         # Discovery: use /reports to skip reports the server does not offer.
@@ -211,7 +235,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         client.close()
 
     if json_mode:
-        print(to_json(runs, spec.source, spec.version, base_url, params, notes))
+        print(to_json(runs, spec.source, spec.version, base_url, params, notes, ai_mode))
     else:
         reporter.summary(runs)
     return exit_code(runs)

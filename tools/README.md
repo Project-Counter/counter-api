@@ -70,6 +70,42 @@ Prefix it with an endpoint to send it only there: `-p tr:item_id=10.1234/abcd`.
 Parameters are sent only to endpoints that define them. Values of parameters with an
 enumeration in the spec are checked (warning only).
 
+### AI usage
+
+`--ai with` or `--ai only` (env `COUNTER_AI`) requests AI usage as defined by the
+[COUNTER Best Practice on Generative and Agentic AI usage metrics](https://www.countermetrics.org/code-of-practice/best-practice/bp-ai/).
+AI usage is an optional extension that is only returned when it is called for with both
+the `access_method` and the `metric_type` filters, so the following parameters are added
+to the PR, DR, TR and IR reports:
+
+| | `--ai with` | `--ai only` |
+|---|---|---|
+| `access_method` | `Regular\|TDM\|Agent` | `Agent` |
+| `metric_type` | all Metric_Types of the report | the AI Metric_Types of the report |
+| `attributes_to_show` | `Access_Method` is added | `Access_Method` is added |
+| Standard Views | queried as usual | skipped |
+
+The Metric_Types are taken from the specification (`AI_Metric_Type` and the
+`Metric_Type` enumeration of `<REPORT>_Report_Filters`), so `AI_Responses_Generated` is
+only requested from PR. Values given with `-p` take precedence (with a warning), which
+allows requesting individual metrics. Use `-v` to see the filters sent to each report.
+
+Responses are validated against the schema as usual (the schema checks that `Agent`
+rows only contain AI Metric_Types and vice versa). In addition, these warnings are shown
+for reports requested with `--ai`:
+
+- `Report_Filters` in the header do not list `Agent` or a requested AI Metric_Type,
+- rows lack the `Access_Method` attribute although it was requested,
+- `--ai only` returned rows with an Access_Method other than `Agent`.
+
+If the report header contains Exception 3060 (Invalid Report Filter Value), the platform
+probably does not support the extension; this is shown as a note and the checks above are
+skipped. Warnings and notes do not change the outcome or the exit code.
+
+```bash
+uv run counter-openapi-check https://example.org/counter tr ir --customer-id 12345 --ai only -v
+```
+
 ### What is validated
 
 For each response:
