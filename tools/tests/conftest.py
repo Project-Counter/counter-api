@@ -20,5 +20,5 @@ def examples(spec):
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
-    for name in ("CUSTOMER_ID", "REQUESTOR_ID", "API_KEY", "PLATFORM", "BEGIN_DATE", "END_DATE", "SPEC"):
+    for name in ("CUSTOMER_ID", "REQUESTOR_ID", "API_KEY", "PLATFORM", "BEGIN_DATE", "END_DATE", "SPEC", "AI"):
         monkeypatch.delenv(f"COUNTER_{name}", raising=False)

@@ -1,0 +1,30 @@
+{
+  "description": "AI usage must not be included in Standard Views, here DR_D1.",
+  "base": "#/components/schemas/DR_D1/examples/0",
+  "cases": [
+    {
+      "description": "AI Metric_Type",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/0/Performance/Total_AI_Requests", "value": {"2022-01": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0/Performance", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "Access_Method Agent",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/0/Access_Method", "value": "Agent"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "Agent in the Access_Method filter",
+      "patch": [{"op": "add", "path": "/Report_Header/Report_Filters/Access_Method/-", "value": "Agent"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Access_Method", "keyword": "const"}]
+    },
+    {
+      "description": "AI Metric_Type in the Metric_Type filter",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Metric_Type/0", "value": "Total_AI_Requests"}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Metric_Type/0", "keyword": "enum"}]
+    }
+  ]
+}

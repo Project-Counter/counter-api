@@ -1,0 +1,100 @@
+{
+  "description": "AI usage in the Platform Report: only when called for, Access_Method Agent only with AI Metric_Types (Best Practice on Generative and Agentic AI usage metrics).",
+  "base": "#/components/schemas/PR/examples/1",
+  "cases": [
+    {
+      "description": "Only AI usage",
+      "patch": [
+        {"op": "replace", "path": "/Report_Header/Report_Filters/Access_Method", "value": ["Agent"]},
+        {"op": "replace", "path": "/Report_Header/Report_Filters/Metric_Type", "value": ["AI_Responses_Generated", "Total_AI_Investigations", "Unique_AI_Investigations", "Total_AI_Requests", "Unique_AI_Requests", "Total_Retrieved_Investigations", "Total_Retrieved_Requests"]},
+        {"op": "remove", "path": "/Report_Items/0/Attribute_Performance/2"},
+        {"op": "remove", "path": "/Report_Items/0/Attribute_Performance/0"}
+      ],
+      "valid": true
+    },
+    {
+      "description": "Searches_Platform and AI_Responses_Generated together when Access_Method is not shown",
+      "patch": [
+        {"op": "remove", "path": "/Report_Header/Report_Attributes"},
+        {"op": "replace", "path": "/Report_Items/0/Attribute_Performance", "value": [{"Data_Type": "Platform", "Performance": {"Searches_Platform": {"2026-07": 1}, "AI_Responses_Generated": {"2026-07": 1}}}]}
+      ],
+      "valid": true
+    },
+    {
+      "description": "AI usage, but Agent is not in the Access_Method filter",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Access_Method", "value": ["Regular"]}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Access_Method", "keyword": "contains"}]
+    },
+    {
+      "description": "AI usage, but no AI Metric_Type in the Metric_Type filter",
+      "patch": [{"op": "replace", "path": "/Report_Header/Report_Filters/Metric_Type", "value": ["Total_Item_Investigations", "Total_Item_Requests", "Unique_Item_Investigations", "Unique_Item_Requests"]}],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Metric_Type", "keyword": "contains"}]
+    },
+    {
+      "description": "AI usage that was not called for: neither filter is in the header",
+      "patch": [
+        {"op": "remove", "path": "/Report_Header/Report_Filters/Access_Method"},
+        {"op": "remove", "path": "/Report_Header/Report_Filters/Metric_Type"}
+      ],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters", "keyword": "required"}]
+    },
+    {
+      "description": "AI_Responses_Generated as the only AI usage, but Agent is not in the filter",
+      "patch": [
+        {"op": "remove", "path": "/Report_Items/0/Attribute_Performance/3"},
+        {"op": "remove", "path": "/Report_Items/0/Attribute_Performance/1/Access_Method"},
+        {"op": "replace", "path": "/Report_Header/Report_Filters/Access_Method", "value": ["Regular"]}
+      ],
+      "valid": false,
+      "expect": [{"path": "/Report_Header/Report_Filters/Access_Method", "keyword": "contains"}]
+    },
+    {
+      "description": "Access_Method Regular with AI_Responses_Generated",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/0/Performance/AI_Responses_Generated", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/0/Performance", "keyword": "not"}]
+    },
+    {
+      "description": "Access_Method Agent with Searches_Platform",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/1/Performance/Searches_Platform", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/1/Performance", "keyword": "enum"}]
+    },
+    {
+      "description": "Access_Method Regular with an AI Metric_Type",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/2/Performance/Total_AI_Requests", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/2/Performance", "keyword": "not"}]
+    },
+    {
+      "description": "Access_Method Agent with a non-AI Metric_Type",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/3/Performance/Total_Item_Requests", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/3/Performance", "keyword": "enum"}]
+    },
+    {
+      "description": "A single non-AI Metric_Type is not enough, even next to AI Metric_Types",
+      "patch": [
+        {"op": "remove", "path": "/Report_Items/0/Attribute_Performance/3/Access_Method"},
+        {"op": "add", "path": "/Report_Items/0/Attribute_Performance/3/Performance/Total_Item_Requests", "value": {"2026-07": 1}}
+      ],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/3/Performance", "keyword": "not"}]
+    },
+    {
+      "description": "AI_Responses_Generated with a Data_Type other than Platform",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/3/Performance/AI_Responses_Generated", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/3/Performance", "keyword": "additionalProperties"}]
+    },
+    {
+      "description": "AI investigations with Data_Type Platform",
+      "patch": [{"op": "add", "path": "/Report_Items/0/Attribute_Performance/1/Performance/Total_AI_Investigations", "value": {"2026-07": 1}}],
+      "valid": false,
+      "expect": [{"path": "/Report_Items/0/Attribute_Performance/1/Performance", "keyword": "additionalProperties"}]
+    }
+  ]
+}

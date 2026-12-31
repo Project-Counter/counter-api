@@ -46,7 +46,7 @@ class ParamError(ValueError):
 @dataclass
 class ParamSource:
     value: str
-    origin: str  # "default", "env", "flag", "-p"
+    origin: str  # "default", "env", "flag", "-p", "--ai"
 
 
 @dataclass

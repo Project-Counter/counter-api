@@ -27,6 +27,7 @@ class EndpointRun:
     query: dict[str, str] = field(default_factory=dict)
     ignored: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
     fetch: FetchResult | None = None
     validation: ValidationResult | None = None
     saved_to: str | None = None
@@ -63,15 +64,23 @@ class HumanReporter:
         self.console = console
         self.verbose = verbose
 
-    def header(self, spec_source: str, spec_version: str, base_url: str, params: Params) -> None:
+    def header(
+        self, spec_source: str, spec_version: str, base_url: str, params: Params, ai_mode: str | None = None
+    ) -> None:
         self.console.print(f"[bold]COUNTER API check[/] against spec {escape(spec_source)} (version {spec_version})")
         self.console.print(f"Server: {escape(base_url)}")
         shown = redact({k: v.value for k, v in params.values.items()})
         parts = [f"{k}={escape(shown[k])} [dim]({params.values[k].origin})[/]" for k in sorted(shown)]
         if parts:
             self.console.print("Parameters: " + ", ".join(parts))
+        if ai_mode is not None:
+            self.console.print(
+                f"AI usage: [bold]{ai_mode}[/] [dim](filters added to PR, DR, TR and IR; use -v to see them)[/]"
+            )
         for path, scoped in params.scoped.items():
-            sv = redact({k: v.value for k, v in scoped.items()})
+            sv = redact({k: v.value for k, v in scoped.items() if v.origin != "--ai"})
+            if not sv:
+                continue
             self.console.print(f"  only for {escape(path)}: " + ", ".join(f"{k}={escape(v)}" for k, v in sv.items()))
         for warning in params.warnings:
             self.warn(warning)
@@ -122,6 +131,8 @@ class HumanReporter:
                     self.console.print(f"    [dim]{name}={escape(run.query[name])}[/]")
         for warning in run.warnings:
             self.console.print(f"    [yellow]warning:[/] {escape(warning)}")
+        for note in run.notes:
+            self.console.print(f"    [dim]note: {escape(note)}[/]")
         if fetch is not None and fetch.error:
             self.console.print(f"    {escape(fetch.error)}")
         v = run.validation
@@ -153,6 +164,7 @@ def to_json(
     base_url: str,
     params: Params,
     notes: list[str],
+    ai_mode: str | None = None,
 ) -> str:
     def run_dict(run: EndpointRun) -> dict[str, Any]:
         d: dict[str, Any] = {
@@ -170,6 +182,8 @@ def to_json(
             d["ignored_parameters"] = run.ignored
         if run.warnings:
             d["warnings"] = run.warnings
+        if run.notes:
+            d["notes"] = run.notes
         if run.fetch is not None:
             d["request"] = {
                 "url": run.fetch.url,
@@ -200,6 +214,7 @@ def to_json(
     doc = {
         "spec": {"source": spec_source, "version": spec_version},
         "server": base_url,
+        "ai_mode": ai_mode,
         "parameters": redact({k: v.value for k, v in params.values.items()}),
         "warnings": params.warnings,
         "notes": notes,
