@@ -1,0 +1,31 @@
+[project]
+name = "counter-api-tools"
+version = "0.1.0"
+description = "Command line tools for the COUNTER API (r5.1) and its OpenAPI specification"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.27",
+    "jsonschema[format]>=4.23",
+    "referencing>=0.35",
+    "rich>=13.7",
+]
+
+[project.scripts]
+counter-openapi-check = "counter_api_tools.openapi_check.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "respx>=0.21",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/counter_api_tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
