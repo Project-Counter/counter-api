@@ -6,7 +6,7 @@
     "info": {
         "title": "COUNTER API",
         "version": "5.1.1",
-        "description": "This version of the COUNTER API (formerly sushi) applies to Release 5.1.1 of the COUNTER Code of Practice, which can be read online at https://cop5.countermetrics.org/.\n\nThis workspace provides a detailed description of the entire COUNTER API, including the JSON schema for COUNTER Reports and Standard Views of the COUNTER Reports. \n\nIt is expected that reporting services will use only the parts relevant to them, or make local tailored copies relevant to their particular circumstances, for example by removing methods detailing reports they do not support.\n\nThe schema also covers the OPTIONAL extension defined in the COUNTER Best Practice on Generative and Agentic AI usage metrics (October 2026, https://www.countermetrics.org/code-of-practice/best-practice/bp-ai/): Access_Method `Agent` and the AI Metric_Types AI_Responses_Generated (PR only), Total_AI_Investigations, Unique_AI_Investigations, Total_AI_Requests, Unique_AI_Requests, Total_Retrieved_Investigations and Total_Retrieved_Requests (PR, DR, TR, IR). These are only delivered when called for and never appear in Standard Views.\n\nIf you have any queries, please contact the Executive Director (code@countermetrics.org).",
+        "description": "This version of the COUNTER API (formerly sushi) applies to Release 5.1.1 of the COUNTER Code of Practice, which can be read online at https://cop5.countermetrics.org/.\n\nThis workspace provides a detailed description of the entire COUNTER API, including the JSON schema for COUNTER Reports and Standard Views of the COUNTER Reports. \n\nIt is expected that reporting services will use only the parts relevant to them, or make local tailored copies relevant to their particular circumstances, for example by removing methods detailing reports they do not support.\n\nThe schema also covers the OPTIONAL extension defined in the COUNTER Best Practice on Generative and Agentic AI usage metrics (phase two, updated 15 December 2026, https://www.countermetrics.org/code-of-practice/best-practice/bp-ai/): Access_Method `Agent` and the AI Metric_Types AI_Responses_Generated (PR only), Total_AI_Investigations, Unique_AI_Investigations, Total_AI_Requests, Unique_AI_Requests, Total_Retrieved_Investigations and Total_Retrieved_Requests (PR, DR, TR, IR). These are only delivered when called for and never appear in Standard Views. Report providers MUST NOT force report consumers to request AI metrics separately from default COUNTER Reports, i.e. all Access_Methods and Metric_Types can be requested together.\n\nIf you have any queries, please contact the Executive Director (code@countermetrics.org).",
         "summary": "COUNTER API for Release 5.1.1",
         "license": {
             "name": "CC BY 4.0",
@@ -3638,6 +3638,141 @@
                                 ]
                             }
                         ]
+                    },
+                    {
+                        "Report_Header": {
+                            "Release": "5.1",
+                            "Report_ID": "DR",
+                            "Report_Name": "Database Report",
+                            "Created": "2026-10-15T09:11:12Z",
+                            "Created_By": "Sample Publisher",
+                            "Institution_ID": {
+                                "Proprietary": [
+                                    "P1:1234"
+                                ],
+                                "ISNI": [
+                                    "1234123412341234"
+                                ]
+                            },
+                            "Institution_Name": "Sample Institution",
+                            "Registry_Record": "https://registry.countermetrics.org/platform/99999999-9999-9999-9999-999999999999",
+                            "Report_Attributes": {
+                                "Attributes_To_Show": [
+                                    "Access_Method"
+                                ]
+                            },
+                            "Report_Filters": {
+                                "Begin_Date": "2026-07-01",
+                                "End_Date": "2026-09-30",
+                                "Access_Method": [
+                                    "Agent",
+                                    "Regular"
+                                ],
+                                "Metric_Type": [
+                                    "Total_AI_Investigations",
+                                    "Unique_AI_Investigations",
+                                    "Total_AI_Requests",
+                                    "Unique_AI_Requests",
+                                    "Total_Retrieved_Investigations",
+                                    "Total_Retrieved_Requests",
+                                    "Searches_Regular",
+                                    "Total_Item_Investigations",
+                                    "Total_Item_Requests",
+                                    "Unique_Item_Investigations",
+                                    "Unique_Item_Requests"
+                                ]
+                            }
+                        },
+                        "Report_Items": [
+                            {
+                                "Database": "Database 1",
+                                "Publisher": "Sample Publisher",
+                                "Publisher_ID": {
+                                    "ISNI": [
+                                        "4321432143214321"
+                                    ]
+                                },
+                                "Platform": "Platform 1",
+                                "Item_ID": {
+                                    "Proprietary": "P1:DB1"
+                                },
+                                "Attribute_Performance": [
+                                    {
+                                        "Data_Type": "Database_Aggregated",
+                                        "Access_Method": "Regular",
+                                        "Performance": {
+                                            "Searches_Regular": {
+                                                "2026-07": 1388,
+                                                "2026-08": 1333,
+                                                "2026-09": 1941
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "Data_Type": "Journal",
+                                        "Access_Method": "Regular",
+                                        "Performance": {
+                                            "Total_Item_Investigations": {
+                                                "2026-07": 1002,
+                                                "2026-08": 1650,
+                                                "2026-09": 1623
+                                            },
+                                            "Total_Item_Requests": {
+                                                "2026-07": 601,
+                                                "2026-08": 990,
+                                                "2026-09": 974
+                                            },
+                                            "Unique_Item_Investigations": {
+                                                "2026-07": 752,
+                                                "2026-08": 1238,
+                                                "2026-09": 1217
+                                            },
+                                            "Unique_Item_Requests": {
+                                                "2026-07": 451,
+                                                "2026-08": 743,
+                                                "2026-09": 731
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "Data_Type": "Journal",
+                                        "Access_Method": "Agent",
+                                        "Performance": {
+                                            "Total_AI_Investigations": {
+                                                "2026-07": 1540,
+                                                "2026-08": 1736,
+                                                "2026-09": 2127
+                                            },
+                                            "Unique_AI_Investigations": {
+                                                "2026-07": 427,
+                                                "2026-08": 468,
+                                                "2026-09": 574
+                                            },
+                                            "Total_AI_Requests": {
+                                                "2026-07": 1323,
+                                                "2026-08": 1493,
+                                                "2026-09": 1837
+                                            },
+                                            "Unique_AI_Requests": {
+                                                "2026-07": 367,
+                                                "2026-08": 403,
+                                                "2026-09": 495
+                                            },
+                                            "Total_Retrieved_Investigations": {
+                                                "2026-07": 32140,
+                                                "2026-08": 35318,
+                                                "2026-09": 40689
+                                            },
+                                            "Total_Retrieved_Requests": {
+                                                "2026-07": 26743,
+                                                "2026-08": 29927,
+                                                "2026-09": 34413
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 ]
             },
@@ -4750,6 +4885,138 @@
                                                 "2022-01": 455,
                                                 "2022-02": 823,
                                                 "2022-03": 824
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "Report_Header": {
+                            "Release": "5.1",
+                            "Report_ID": "TR",
+                            "Report_Name": "Title Report",
+                            "Created": "2026-10-15T09:11:12Z",
+                            "Created_By": "Sample Publisher",
+                            "Institution_ID": {
+                                "Proprietary": [
+                                    "P1:1234"
+                                ],
+                                "ISNI": [
+                                    "1234123412341234"
+                                ]
+                            },
+                            "Institution_Name": "Sample Institution",
+                            "Registry_Record": "https://registry.countermetrics.org/platform/99999999-9999-9999-9999-999999999999",
+                            "Report_Attributes": {
+                                "Attributes_To_Show": [
+                                    "YOP",
+                                    "Access_Type",
+                                    "Access_Method"
+                                ]
+                            },
+                            "Report_Filters": {
+                                "Begin_Date": "2026-07-01",
+                                "End_Date": "2026-09-30",
+                                "Access_Method": [
+                                    "Agent",
+                                    "Regular"
+                                ],
+                                "Metric_Type": [
+                                    "Total_AI_Investigations",
+                                    "Unique_AI_Investigations",
+                                    "Total_AI_Requests",
+                                    "Unique_AI_Requests",
+                                    "Total_Retrieved_Investigations",
+                                    "Total_Retrieved_Requests",
+                                    "Total_Item_Investigations",
+                                    "Total_Item_Requests",
+                                    "Unique_Item_Investigations",
+                                    "Unique_Item_Requests"
+                                ]
+                            }
+                        },
+                        "Report_Items": [
+                            {
+                                "Title": "Title 3",
+                                "Publisher": "Sample Publisher",
+                                "Publisher_ID": {
+                                    "ISNI": [
+                                        "4321432143214321"
+                                    ]
+                                },
+                                "Platform": "Platform 1",
+                                "Item_ID": {
+                                    "DOI": "10.9999/xxxxt03",
+                                    "Proprietary": "P1:T03",
+                                    "Online_ISSN": "1234-4321",
+                                    "URI": "https://doi.org/10.9999/xxxxt03"
+                                },
+                                "Attribute_Performance": [
+                                    {
+                                        "Data_Type": "Journal",
+                                        "YOP": "2026",
+                                        "Access_Type": "Controlled",
+                                        "Access_Method": "Regular",
+                                        "Performance": {
+                                            "Total_Item_Investigations": {
+                                                "2026-07": 146,
+                                                "2026-08": 170,
+                                                "2026-09": 148
+                                            },
+                                            "Total_Item_Requests": {
+                                                "2026-07": 88,
+                                                "2026-08": 102,
+                                                "2026-09": 89
+                                            },
+                                            "Unique_Item_Investigations": {
+                                                "2026-07": 110,
+                                                "2026-08": 128,
+                                                "2026-09": 111
+                                            },
+                                            "Unique_Item_Requests": {
+                                                "2026-07": 66,
+                                                "2026-08": 77,
+                                                "2026-09": 67
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "Data_Type": "Journal",
+                                        "YOP": "2026",
+                                        "Access_Type": "Controlled",
+                                        "Access_Method": "Agent",
+                                        "Performance": {
+                                            "Total_AI_Investigations": {
+                                                "2026-07": 231,
+                                                "2026-08": 260,
+                                                "2026-09": 319
+                                            },
+                                            "Unique_AI_Investigations": {
+                                                "2026-07": 64,
+                                                "2026-08": 70,
+                                                "2026-09": 86
+                                            },
+                                            "Total_AI_Requests": {
+                                                "2026-07": 231,
+                                                "2026-08": 260,
+                                                "2026-09": 319
+                                            },
+                                            "Unique_AI_Requests": {
+                                                "2026-07": 64,
+                                                "2026-08": 70,
+                                                "2026-09": 86
+                                            },
+                                            "Total_Retrieved_Investigations": {
+                                                "2026-07": 4821,
+                                                "2026-08": 5298,
+                                                "2026-09": 6103
+                                            },
+                                            "Total_Retrieved_Requests": {
+                                                "2026-07": 4821,
+                                                "2026-08": 5298,
+                                                "2026-09": 6103
                                             }
                                         }
                                     }
@@ -8857,44 +9124,7 @@
                         "$ref": "#/components/schemas/Common_Extensions_Attributes"
                     },
                     {
-                        "$comment": "AI usage metrics best practice: Access_Method Agent MUST be reported against AI Metric_Types only, and AI Metric_Types only against Agent. Without an Access_Method attribute both may be mixed.",
-                        "if": {
-                            "properties": {
-                                "Access_Method": {
-                                    "const": "Agent"
-                                }
-                            },
-                            "required": [
-                                "Access_Method"
-                            ]
-                        },
-                        "then": {
-                            "properties": {
-                                "Performance": {
-                                    "propertyNames": {
-                                        "$ref": "#/components/schemas/AI_Metric_Type"
-                                    }
-                                }
-                            }
-                        },
-                        "else": {
-                            "if": {
-                                "required": [
-                                    "Access_Method"
-                                ]
-                            },
-                            "then": {
-                                "properties": {
-                                    "Performance": {
-                                        "propertyNames": {
-                                            "not": {
-                                                "$ref": "#/components/schemas/AI_Metric_Type"
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/schemas/AI_Access_Method_Rule"
                     }
                 ],
                 "unevaluatedProperties": false,
@@ -8969,44 +9199,7 @@
                         "$ref": "#/components/schemas/Common_Extensions_Attributes"
                     },
                     {
-                        "$comment": "AI usage metrics best practice: Access_Method Agent MUST be reported against AI Metric_Types only, and AI Metric_Types only against Agent. Without an Access_Method attribute both may be mixed.",
-                        "if": {
-                            "properties": {
-                                "Access_Method": {
-                                    "const": "Agent"
-                                }
-                            },
-                            "required": [
-                                "Access_Method"
-                            ]
-                        },
-                        "then": {
-                            "properties": {
-                                "Performance": {
-                                    "propertyNames": {
-                                        "$ref": "#/components/schemas/AI_Metric_Type"
-                                    }
-                                }
-                            }
-                        },
-                        "else": {
-                            "if": {
-                                "required": [
-                                    "Access_Method"
-                                ]
-                            },
-                            "then": {
-                                "properties": {
-                                    "Performance": {
-                                        "propertyNames": {
-                                            "not": {
-                                                "$ref": "#/components/schemas/AI_Metric_Type"
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/schemas/AI_Access_Method_Rule"
                     }
                 ],
                 "unevaluatedProperties": false,
@@ -9168,15 +9361,40 @@
                 "x-tags": [
                     "PR - Platform Report"
                 ],
-                "if": {
-                    "propertyNames": {
-                        "not": {
-                            "$ref": "#/components/schemas/AI_Metric_Type"
+                "$comment": "At least two Metric_Types are required, not counting the AI Metric_Types, unless there are only AI Metric_Types: `not` + `oneOf` rejects exactly one non-AI Metric_Type.",
+                "not": {
+                    "oneOf": [
+                        {
+                            "required": [
+                                "Total_Item_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Total_Item_Requests"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Item_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Item_Requests"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Title_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Title_Requests"
+                            ]
                         }
-                    }
-                },
-                "then": {
-                    "minProperties": 2
+                    ]
                 }
             },
             "PR_P1_Report_Header": {
@@ -10639,44 +10857,7 @@
                         "$ref": "#/components/schemas/Common_Extensions_Attributes"
                     },
                     {
-                        "$comment": "AI usage metrics best practice: Access_Method Agent MUST be reported against AI Metric_Types only, and AI Metric_Types only against Agent. Without an Access_Method attribute both may be mixed.",
-                        "if": {
-                            "properties": {
-                                "Access_Method": {
-                                    "const": "Agent"
-                                }
-                            },
-                            "required": [
-                                "Access_Method"
-                            ]
-                        },
-                        "then": {
-                            "properties": {
-                                "Performance": {
-                                    "propertyNames": {
-                                        "$ref": "#/components/schemas/AI_Metric_Type"
-                                    }
-                                }
-                            }
-                        },
-                        "else": {
-                            "if": {
-                                "required": [
-                                    "Access_Method"
-                                ]
-                            },
-                            "then": {
-                                "properties": {
-                                    "Performance": {
-                                        "propertyNames": {
-                                            "not": {
-                                                "$ref": "#/components/schemas/AI_Metric_Type"
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/schemas/AI_Access_Method_Rule"
                     }
                 ],
                 "unevaluatedProperties": false,
@@ -10867,15 +11048,40 @@
                 "x-tags": [
                     "DR - Database Report"
                 ],
-                "if": {
-                    "propertyNames": {
-                        "not": {
-                            "$ref": "#/components/schemas/AI_Metric_Type"
+                "$comment": "At least two Metric_Types are required, not counting the AI Metric_Types, unless there are only AI Metric_Types: `not` + `oneOf` rejects exactly one non-AI Metric_Type.",
+                "not": {
+                    "oneOf": [
+                        {
+                            "required": [
+                                "Total_Item_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Total_Item_Requests"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Item_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Item_Requests"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Title_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Title_Requests"
+                            ]
                         }
-                    }
-                },
-                "then": {
-                    "minProperties": 2
+                    ]
                 }
             },
             "DR_D1_Report_Header": {
@@ -11843,44 +12049,7 @@
                         "$ref": "#/components/schemas/Common_Extensions_Attributes"
                     },
                     {
-                        "$comment": "AI usage metrics best practice: Access_Method Agent MUST be reported against AI Metric_Types only, and AI Metric_Types only against Agent. Without an Access_Method attribute both may be mixed.",
-                        "if": {
-                            "properties": {
-                                "Access_Method": {
-                                    "const": "Agent"
-                                }
-                            },
-                            "required": [
-                                "Access_Method"
-                            ]
-                        },
-                        "then": {
-                            "properties": {
-                                "Performance": {
-                                    "propertyNames": {
-                                        "$ref": "#/components/schemas/AI_Metric_Type"
-                                    }
-                                }
-                            }
-                        },
-                        "else": {
-                            "if": {
-                                "required": [
-                                    "Access_Method"
-                                ]
-                            },
-                            "then": {
-                                "properties": {
-                                    "Performance": {
-                                        "propertyNames": {
-                                            "not": {
-                                                "$ref": "#/components/schemas/AI_Metric_Type"
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/schemas/AI_Access_Method_Rule"
                     }
                 ],
                 "unevaluatedProperties": false,
@@ -12079,15 +12248,50 @@
                 "x-tags": [
                     "TR - Title Report"
                 ],
-                "if": {
-                    "propertyNames": {
-                        "not": {
-                            "$ref": "#/components/schemas/AI_Metric_Type"
+                "$comment": "At least two Metric_Types are required, not counting the AI Metric_Types, unless there are only AI Metric_Types: `not` + `oneOf` rejects exactly one non-AI Metric_Type.",
+                "not": {
+                    "oneOf": [
+                        {
+                            "required": [
+                                "Total_Item_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Total_Item_Requests"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Item_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Item_Requests"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Title_Investigations"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Unique_Title_Requests"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "Limit_Exceeded"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "No_License"
+                            ]
                         }
-                    }
-                },
-                "then": {
-                    "minProperties": 2
+                    ]
                 }
             },
             "TR_B1_Report_Header": {
@@ -15232,7 +15436,10 @@
                         "$ref": "#/components/schemas/Common_Extensions_Attributes"
                     },
                     {
-                        "$comment": "AI usage metrics best practice: Access_Method Agent MUST be reported against AI Metric_Types only, and AI Metric_Types only against Agent. Without an Access_Method attribute both may be mixed.",
+                        "$ref": "#/components/schemas/AI_Access_Method_Rule"
+                    },
+                    {
+                        "$comment": "Applies AI_Access_Method_Rule to the Components, which have no Access_Method of their own.",
                         "if": {
                             "properties": {
                                 "Access_Method": {
@@ -15245,11 +15452,6 @@
                         },
                         "then": {
                             "properties": {
-                                "Performance": {
-                                    "propertyNames": {
-                                        "$ref": "#/components/schemas/AI_Metric_Type"
-                                    }
-                                },
                                 "Components": {
                                     "items": {
                                         "properties": {
@@ -15277,13 +15479,6 @@
                             },
                             "then": {
                                 "properties": {
-                                    "Performance": {
-                                        "propertyNames": {
-                                            "not": {
-                                                "$ref": "#/components/schemas/AI_Metric_Type"
-                                            }
-                                        }
-                                    },
                                     "Components": {
                                         "items": {
                                             "properties": {
@@ -16804,7 +16999,7 @@
             },
             "AI_Metric_Type": {
                 "title": "AI Metric_Type",
-                "description": "Metric_Types from the COUNTER Best Practice on Generative and Agentic AI usage metrics (phase two, October 2026). All are OPTIONAL extensions, MUST only appear in COUNTER Reports (never in Standard Views), only when called for via the metric_type and access_method filters, and MUST be reported against Access_Method `Agent`. AI_Responses_Generated is a search metric (PR only, Data_Type Platform). Retrieval metrics have no Unique counterparts. There are no Access Denied metrics for Agent. See https://www.countermetrics.org/code-of-practice/best-practice/bp-ai/",
+                "description": "Metric_Types from the COUNTER Best Practice on Generative and Agentic AI usage metrics (phase two, updated 15 December 2026). All are OPTIONAL extensions, MUST only appear in COUNTER Reports (never in Standard Views), only when called for via the metric_type and access_method filters, and MUST be reported against Access_Method `Agent`. AI_Responses_Generated is a search metric (PR only, Data_Type Platform). Retrieval metrics have no Unique counterparts and MUST NOT be reported where retrieval is not captured as a separate step. There are no Access Denied metrics for Agent. See https://www.countermetrics.org/code-of-practice/best-practice/bp-ai/",
                 "type": "string",
                 "enum": [
                     "AI_Responses_Generated",
@@ -16815,6 +17010,50 @@
                     "Total_Retrieved_Investigations",
                     "Total_Retrieved_Requests"
                 ],
+                "x-tags": [
+                    "Shared Models"
+                ]
+            },
+            "AI_Access_Method_Rule": {
+                "title": "AI Access_Method Rule",
+                "description": "Rule from the COUNTER Best Practice on Generative and Agentic AI usage metrics for the Attribute_Performance of COUNTER Reports: Access_Method `Agent` MUST be reported against AI Metric_Types only, and AI Metric_Types only against `Agent`. If Access_Method is not included in the report, AI and other Metric_Types can appear together.",
+                "if": {
+                    "properties": {
+                        "Access_Method": {
+                            "const": "Agent"
+                        }
+                    },
+                    "required": [
+                        "Access_Method"
+                    ]
+                },
+                "then": {
+                    "properties": {
+                        "Performance": {
+                            "propertyNames": {
+                                "$ref": "#/components/schemas/AI_Metric_Type"
+                            }
+                        }
+                    }
+                },
+                "else": {
+                    "if": {
+                        "required": [
+                            "Access_Method"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "Performance": {
+                                "propertyNames": {
+                                    "not": {
+                                        "$ref": "#/components/schemas/AI_Metric_Type"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "x-tags": [
                     "Shared Models"
                 ]
@@ -18539,7 +18778,7 @@
                 "schema": {
                     "type": "string"
                 },
-                "description": "Optional Report_Filter. A list of Metric_Types separated by the | character (URL encoded as %7C) to return usage for. Omit this parameter to include all COUNTER Metric_Types except the AI Metric_Types (AI_Responses_Generated, Total_AI_Investigations, Unique_AI_Investigations, Total_AI_Requests, Unique_AI_Requests, Total_Retrieved_Investigations, Total_Retrieved_Requests), which are OPTIONAL extensions only included when explicitly called for together with access_method=Agent."
+                "description": "Optional Report_Filter. A list of Metric_Types separated by the | character (URL encoded as %7C) to return usage for. Omit this parameter to include all COUNTER Metric_Types except the AI Metric_Types (AI_Responses_Generated, Total_AI_Investigations, Unique_AI_Investigations, Total_AI_Requests, Unique_AI_Requests, Total_Retrieved_Investigations, Total_Retrieved_Requests), which are OPTIONAL extensions only included when they are listed in this parameter and access_method includes Agent. If AI Metric_Types are listed but access_method does not include Agent, no AI usage is returned.\n\nAI Metric_Types can be combined with other Metric_Types in one request. Report providers MUST NOT force report consumers to request AI metrics separately from default COUNTER Reports."
             },
             "data_type": {
                 "name": "data_type",
@@ -18564,7 +18803,7 @@
                         "Agent|Regular|TDM"
                     ]
                 },
-                "description": "Optional Report_Filter. A list of Access_Methods (Regular, TDM, Agent) separated by the | character (URL encoded as %7C) to return usage for. Omit this parameter to include Regular and TDM usage. Access_Method Agent (AI usage, an OPTIONAL extension from the COUNTER Best Practice on Generative and Agentic AI usage metrics) is only included when explicitly called for, together with the AI Metric_Types in metric_type, e.g. access_method=Agent|Regular|TDM."
+                "description": "Optional Report_Filter. A list of Access_Methods (Regular, TDM, Agent) separated by the | character (URL encoded as %7C) to return usage for. Omit this parameter to include Regular and TDM usage. Access_Method Agent (AI usage, an OPTIONAL extension from the COUNTER Best Practice on Generative and Agentic AI usage metrics) is only included when this parameter includes Agent and metric_type lists the requested AI Metric_Types. If Agent is included but metric_type is omitted or lists no AI Metric_Types, no AI usage is returned.\n\nAgent can be combined with the other Access_Methods in one request, e.g. access_method=Agent|Regular|TDM. Report providers MUST NOT force report consumers to request AI metrics separately from default COUNTER Reports."
             },
             "attributes_to_show": {
                 "name": "attributes_to_show",
